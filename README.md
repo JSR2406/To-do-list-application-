@@ -1,6 +1,6 @@
 # 🚀 Advanced Flask To-Do Application
 
-A feature-rich, production-ready To-Do application built with Flask, featuring advanced task management, dark mode, categories, priorities, and comprehensive export capabilities.
+A feature-rich, To-Do application prototype built with Flask, featuring advanced task management, dark mode, categories, priorities, and comprehensive export capabilities.
 
 ## ✨ Features
 
@@ -300,3 +300,17 @@ For issues or questions, please check the code comments or create an issue.
 ---
 
 **Happy Task Managing! 🎉**
+
+## Engineering review
+
+| Implementation area | Code or documentation |
+| --- | --- |
+| Flask routes and task workflows | [`app.py`](app.py) |
+| Server-rendered pages | [`templates`](templates) |
+| Hosting API surface | [`api`](api) |
+| WSGI entry | [`wsgi.py`](wsgi.py) |
+| Deployment notes | [`VERCEL_DEPLOYMENT.md`](VERCEL_DEPLOYMENT.md) |
+
+Check registration/login, task edits and export with test accounts. Avoid personal task data in demos.
+
+For code review, open a scoped [issue](https://github.com/JSR2406/To-do-list-application-/issues) or [pull request](https://github.com/JSR2406/To-do-list-application-/pulls) with a reproducible case and the relevant verification result.
