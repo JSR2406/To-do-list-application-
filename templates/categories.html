@@ -82,10 +82,10 @@
     <h1>📁 Manage Categories</h1>
     <div style="margin-top: 15px;">
         <a href="{{ url_for('index') }}" class="btn btn-secondary btn-small">← Back to Dashboard</a>
-        <a href="{{ url_for('toggle_dark_mode') }}" class="dark-mode-toggle"
+        <form method="POST" action="{{ url_for('toggle_dark_mode') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="dark-mode-toggle"
             style="position: static; margin-left: 10px;">
             {% if dark_mode %}☀️ Light Mode{% else %}🌙 Dark Mode{% endif %}
-        </a>
+        </button></form>
     </div>
 </div>
 
@@ -93,6 +93,7 @@
 <div class="add-category-form">
     <h2 style="margin-bottom: 20px;">➕ Create New Category</h2>
     <form method="POST" action="{{ url_for('manage_categories') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 15px; align-items: end;">
             <div class="form-group" style="margin-bottom: 0;">
                 <label for="name">Category Name *</label>
@@ -120,27 +121,27 @@
     {% if categories %}
     <div class="category-grid">
         {% for category in categories %}
-        <div class="category-card" style="border-left-color: {{ category.color }};">
+        <div class="category-card" style="border-left-color: {{ category_color(category) }};">
             <div class="category-name">
-                <span class="category-color" style="background-color: {{ category.color }};"></span>
+                <span class="category-color" style="background-color: {{ category_color(category) }};"></span>
                 {{ category.name }}
             </div>
 
             <div style="color: #666; font-size: 14px; margin-top: 10px;">
                 <span style="color: var(--text);">Color:</span>
-                <span style="font-family: monospace;">{{ category.color }}</span>
+                <span style="font-family: monospace;">{{ category_color(category) }}</span>
             </div>
 
             <div style="color: #666; font-size: 14px; margin-top: 5px;">
                 <span style="color: var(--text);">Tasks:</span>
-                {{ category.tasks|length }}
+                {{ category_counts[category.id] }}
             </div>
 
             <div class="category-actions">
-                <a href="{{ url_for('delete_category', category_id=category.id) }}" class="btn btn-danger btn-small"
+                <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-danger btn-small"
                     onclick="return confirm('Delete this category? Tasks will not be deleted, just uncategorized.')">
                     🗑️ Delete
-                </a>
+                </button></form>
             </div>
         </div>
         {% endfor %}
