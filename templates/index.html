@@ -367,11 +367,11 @@
         <div class="user-info">
             <p>Welcome, <strong>{{ username }}</strong>!</p>
             <a href="{{ url_for('manage_categories') }}" class="btn btn-info btn-small">📁 Categories</a>
-            <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+            <form method="POST" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="logout-link">Logout</button></form>
         </div>
-        <a href="{{ url_for('toggle_dark_mode') }}" class="dark-mode-toggle">
+        <form method="POST" action="{{ url_for('toggle_dark_mode') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="dark-mode-toggle">
             {% if dark_mode %}☀️ Light Mode{% else %}🌙 Dark Mode{% endif %}
-        </a>
+        </button></form>
     </div>
 </div>
 
@@ -481,6 +481,7 @@
 <div class="task-form">
     <h2 style="margin-bottom: 20px;">➕ Add New Task</h2>
     <form method="POST" action="{{ url_for('add_task') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row">
             <div class="form-group">
                 <label for="title">Task Title *</label>
@@ -551,9 +552,9 @@
         {% endif %}
 
         <div class="task-info">
-            {% if task.category %}
-            <span class="task-category" style="background-color: {{ task.category.color }};">
-                {{ task.category.name }}
+            {% if safe_category(task) %}
+            <span class="task-category" style="background-color: {{ category_color(safe_category(task)) }};">
+                {{ safe_category(task).name }}
             </span>
             {% endif %}
 
@@ -588,24 +589,24 @@
 
             <div class="task-actions">
                 {% if task.status != 'pending' %}
-                <a href="{{ url_for('update_status', task_id=task.id, status='pending') }}"
-                    class="btn btn-warning btn-small">Pending</a>
+                <form method="POST" action="{{ url_for('update_status', task_id=task.id, status='pending') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit"
+                    class="btn btn-warning btn-small">Pending</button></form>
                 {% endif %}
 
                 {% if task.status != 'working' %}
-                <a href="{{ url_for('update_status', task_id=task.id, status='working') }}"
-                    class="btn btn-primary btn-small">Working</a>
+                <form method="POST" action="{{ url_for('update_status', task_id=task.id, status='working') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit"
+                    class="btn btn-primary btn-small">Working</button></form>
                 {% endif %}
 
                 {% if task.status != 'done' %}
-                <a href="{{ url_for('update_status', task_id=task.id, status='done') }}"
-                    class="btn btn-success btn-small">Done</a>
+                <form method="POST" action="{{ url_for('update_status', task_id=task.id, status='done') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit"
+                    class="btn btn-success btn-small">Done</button></form>
                 {% endif %}
 
                 <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-secondary btn-small">✏️ Edit</a>
 
-                <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-danger btn-small"
-                    onclick="return confirm('Delete this task?')">🗑️ Delete</a>
+                <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-danger btn-small"
+                    onclick="return confirm('Delete this task?')">🗑️ Delete</button></form>
             </div>
         </div>
     </div>
@@ -648,7 +649,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.length > 0) {
-                    console.log('Upcoming reminders:', data);
+                    // Reminder records are local; no notification service or external delivery.
                     // You can add notification logic here
                 }
             })

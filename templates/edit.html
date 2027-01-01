@@ -9,6 +9,7 @@
 
 <div style="background: var(--light); padding: 30px; border-radius: 12px;">
     <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row"
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
             <div class="form-group">
