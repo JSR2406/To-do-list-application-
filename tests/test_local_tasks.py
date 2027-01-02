@@ -107,6 +107,26 @@ class Tests(unittest.TestCase):
             assert dst.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
             assert dst.execute("SELECT count(*) FROM task").fetchone()[0] == 500
 
+    def test_literal_search_and_idempotent_completion(self):
+        first = self.task(self.a, title="100% complete", tags="literal_tag")
+        self.task(self.a, title="Unrelated", tags="literalxtag")
+        page = self.a.get("/?search=%25")
+        assert page.status_code == 200 and b"100% complete" in page.data and b"Unrelated" not in page.data
+        page = self.a.get("/?tag=literal_tag")
+        assert page.status_code == 200 and b"100% complete" in page.data and b"Unrelated" not in page.data
+        assert self.a.get("/?sort=bad").status_code == 400
+        task_id = first["id"]
+        assert self.post(self.a, f"/update/{task_id}/done").status_code == 302
+        with app.app_context():
+            old = db.session.get(Task, task_id).completed_at
+        assert old is not None
+        assert self.post(self.a, f"/update/{task_id}/done").status_code == 302
+        with app.app_context():
+            assert db.session.get(Task, task_id).completed_at == old
+        assert self.post(self.a, f"/update/{task_id}/working").status_code == 302
+        with app.app_context():
+            assert db.session.get(Task, task_id).completed_at is None
+
     def test_fail_closed_and_post_only(self):
         assert self.a.get("/", environ_overrides={"REMOTE_ADDR":"192.0.2.1"}).status_code == 503
         assert self.a.get("/", headers={"Host":"example.invalid"}).status_code == 503

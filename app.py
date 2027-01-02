@@ -225,7 +225,7 @@ def index():
     
     # Apply filters
     if search:
-        query = query.filter(Task.title.contains(search) | Task.description.contains(search))
+        query = query.filter(Task.title.contains(search, autoescape=True) | Task.description.contains(search, autoescape=True))
     if category_filter:
         query = query.filter_by(category_id=owned_category(category_filter, user.id))
     if priority_filter:
@@ -236,7 +236,7 @@ def index():
         query = query.filter_by(status=status_filter)
     if tag_filter:
         if len(tag_filter) > 200: abort(400, 'Invalid tag')
-        query = query.filter(Task.tags.contains(tag_filter))
+        query = query.filter(Task.tags.contains(tag_filter, autoescape=True))
     
     # Apply sorting
     if sort_by == 'created_desc':
@@ -249,6 +249,8 @@ def index():
         query = query.order_by(case({'urgent': 1, 'high': 2, 'medium': 3, 'low': 4}, value=Task.priority, else_=5))
     elif sort_by == 'title':
         query = query.order_by(Task.title.asc())
+    else:
+        abort(400, 'Invalid sort')
     
     tasks = query.limit(MAX_TASKS + 1).all()
     if len(tasks) > MAX_TASKS: abort(409, 'Task limit exceeded; review local database')
@@ -382,7 +384,7 @@ def update_status(task_id, status):
     
     if task is None: abort(404)
     if status not in STATUSES: abort(400, 'Invalid status')
-    if task:
+    if task.status != status:
         task.status = status
         if status == 'done':
             task.completed_at = datetime.utcnow()
